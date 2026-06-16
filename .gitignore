@@ -1,5 +1,36 @@
+# macOS
+.DS_Store
+
+# Xcode build output
 DerivedData/
 build/
-*.xcuserdata/
+Build/
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Xcode user state
 *.xcuserstate
-.DS_Store
+*.xcuserdata/
+xcuserdata/
+*.moved-aside
+
+# Swift Package Manager
+.build/
+.swiftpm/
+Package.resolved
+
+# CocoaPods / Carthage, if added later
+Pods/
+Carthage/Build/
+
+# Fastlane reports and local signing artifacts
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/**/*.png
+fastlane/test_output/
+*.mobileprovision
+
+# Local environment files
+.env
+.env.*
