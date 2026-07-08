@@ -7,18 +7,17 @@ final class CallSession: ObservableObject {
     enum State: Equatable {
         case idle
         case ready
-        case connecting
-        case inCall
+        case starting
+        case listening
         case muted
         case failed(String)
     }
 
     @Published private(set) var state: State = .idle
-    @Published var room = CallRoom()
     @Published private(set) var lines: [TranscriptLine] = []
     @Published private(set) var partialText = ""
     @Published private(set) var inputLevel: Float = 0
-    @Published private(set) var permissionStatus = "准备创建字幕通话"
+    @Published private(set) var permissionStatus = "准备为电话或微信外放生成字幕"
     @Published private(set) var routeStatus = "麦克风待命"
     @Published private(set) var isMicrophoneEnabled = false
 
@@ -36,7 +35,7 @@ final class CallSession: ObservableObject {
         if !partialText.isEmpty {
             return partialText
         }
-        return lines.last?.text ?? "创建或加入字幕通话"
+        return lines.last?.text ?? "打开电话或微信扬声器后，点开始字幕"
     }
 
     var recentLines: [TranscriptLine] {
@@ -56,7 +55,7 @@ final class CallSession: ObservableObject {
 
         switch (microphoneReady, speechReady) {
         case (true, true):
-            permissionStatus = "权限已开启，可以开始自有通话"
+            permissionStatus = "权限已开启，可以开始实时字幕"
         case (false, true):
             permissionStatus = "需要开启麦克风权限"
         case (true, false):
@@ -66,48 +65,31 @@ final class CallSession: ObservableObject {
         }
     }
 
-    func createRoom() {
-        room.code = Self.makeRoomCode()
-        room.isConnected = false
-        state = .ready
-        appendSystem("房间已创建：\(room.code)")
-    }
-
-    func joinRoom(code: String) {
-        let trimmed = code.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
-        room.code = trimmed
-        room.isConnected = false
-        state = .ready
-        appendSystem("准备加入房间：\(room.code)")
-    }
-
-    func startCall() {
-        guard state != .connecting, state != .inCall else { return }
+    func startCaptioning() {
+        guard state != .starting, state != .listening else { return }
         Task {
-            await beginCall()
+            await beginCaptioning()
         }
     }
 
     func toggleMicrophone() {
         switch state {
-        case .inCall:
+        case .listening:
             muteMicrophone()
         case .muted:
-            startCall()
+            startCaptioning()
         case .ready, .idle, .failed:
-            startCall()
-        case .connecting:
+            startCaptioning()
+        case .starting:
             break
         }
     }
 
-    func endCall() {
+    func stopCaptioning() {
         stopAudio(keepText: true)
-        room.isConnected = false
         isMicrophoneEnabled = false
         inputLevel = 0
-        routeStatus = "通话已结束"
+        routeStatus = "字幕已结束"
         state = .ready
     }
 
@@ -116,17 +98,16 @@ final class CallSession: ObservableObject {
         partialText = ""
     }
 
-    private func beginCall() async {
-        state = .connecting
+    private func beginCaptioning() async {
+        state = .starting
 
         do {
             try await requestPermissions()
-            try startLocalCaptioning()
-            room.isConnected = true
+            try startMicrophoneCaptioning()
             isMicrophoneEnabled = true
             UIApplication.shared.isIdleTimerDisabled = true
-            state = .inCall
-            appendSystem("自有通话已开始。当前版本先完成本机采集和字幕流程，下一步接入 WebRTC。")
+            state = .listening
+            appendSystem("实时字幕已开始。请把电话、微信或 FaceTime 切到扬声器外放。")
         } catch {
             stopAudio(keepText: true)
             isMicrophoneEnabled = false
@@ -165,7 +146,7 @@ final class CallSession: ObservableObject {
         }
     }
 
-    private func startLocalCaptioning() throws {
+    private func startMicrophoneCaptioning() throws {
         stopAudioIfNeeded(keepText: true)
         isStoppingIntentionally = false
 
@@ -290,12 +271,6 @@ final class CallSession: ObservableObject {
         guard isInputTapInstalled else { return }
         audioEngine.inputNode.removeTap(onBus: 0)
         isInputTapInstalled = false
-    }
-
-    private static func makeRoomCode() -> String {
-        let first = Int.random(in: 100...999)
-        let second = Int.random(in: 100...999)
-        return "\(first) \(second)"
     }
 }
 

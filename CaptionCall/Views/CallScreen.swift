@@ -2,15 +2,14 @@ import SwiftUI
 
 struct CallScreen: View {
     @EnvironmentObject private var session: CallSession
-    @State private var roomCode = ""
 
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
 
-            VStack(spacing: 18) {
+            VStack(spacing: 22) {
                 topBar
-                roomPanel
+                guidancePanel
                 captionPanel
                 recentPanel
                 controlBar
@@ -34,48 +33,25 @@ struct CallScreen: View {
                 .lineLimit(2)
                 .minimumScaleFactor(0.75)
             Spacer()
-            Text("字幕通话")
+            Text("通话字幕助手")
                 .font(.title3.weight(.bold))
         }
         .foregroundStyle(.white.opacity(0.72))
     }
 
-    private var roomPanel: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("房间号")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.white.opacity(0.55))
-                    Text(session.room.code)
-                        .font(.system(size: 34, weight: .bold, design: .rounded))
-                }
-                Spacer()
-                Button {
-                    session.createRoom()
-                } label: {
-                    Label("新建", systemImage: "plus.circle.fill")
-                }
-                .buttonStyle(CallButtonStyle())
-            }
-
-            HStack(spacing: 10) {
-                TextField("输入房间号", text: $roomCode)
-                    .keyboardType(.numberPad)
-                    .textFieldStyle(.plain)
-                    .font(.headline)
-                    .padding(.horizontal, 12)
-                    .frame(height: 48)
-                    .background(.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
-                Button {
-                    session.joinRoom(code: roomCode)
-                    roomCode = ""
-                } label: {
-                    Label("加入", systemImage: "arrow.right.circle.fill")
-                }
-                .buttonStyle(CallButtonStyle())
-            }
+    private var guidancePanel: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("电话 / 微信外放实时字幕")
+                .font(.system(size: 30, weight: .bold, design: .rounded))
+                .lineLimit(2)
+                .minimumScaleFactor(0.75)
+            Text("先把通话切到扬声器，再点开始字幕。当前版本通过麦克风听外放声音，不读取其他 App 的通话音频。")
+                .font(.callout.weight(.semibold))
+                .foregroundStyle(.white.opacity(0.58))
+                .lineLimit(4)
+                .minimumScaleFactor(0.78)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var captionPanel: some View {
@@ -86,7 +62,7 @@ struct CallScreen: View {
                 .multilineTextAlignment(.center)
                 .lineLimit(5)
                 .minimumScaleFactor(0.32)
-                .frame(maxWidth: .infinity, minHeight: 260)
+                .frame(maxWidth: .infinity, minHeight: 300)
 
             HStack(spacing: 10) {
                 Image(systemName: session.isMicrophoneEnabled ? "mic.fill" : "mic.slash.fill")
@@ -131,18 +107,18 @@ struct CallScreen: View {
                 Label(primaryButtonTitle, systemImage: session.isMicrophoneEnabled ? "mic.fill" : "mic.slash.fill")
             }
             .buttonStyle(CallButtonStyle())
-            .disabled(session.state == .connecting)
+            .disabled(session.state == .starting)
 
             Button {
-                session.startCall()
+                session.startCaptioning()
             } label: {
-                Label("通话", systemImage: "phone.fill")
+                Label("开始字幕", systemImage: "captions.bubble.fill")
             }
             .buttonStyle(CallButtonStyle())
-            .disabled(session.state == .connecting || session.state == .inCall)
+            .disabled(session.state == .starting || session.state == .listening)
 
             Button {
-                session.endCall()
+                session.stopCaptioning()
             } label: {
                 Label("结束", systemImage: "xmark.circle.fill")
             }
@@ -154,8 +130,8 @@ struct CallScreen: View {
         switch session.state {
         case .idle: "待命"
         case .ready: session.permissionStatus
-        case .connecting: "正在启动通话"
-        case .inCall: "自有通话中"
+        case .starting: "正在启动字幕"
+        case .listening: "正在生成字幕"
         case .muted: "麦克风已关闭"
         case .failed(let message): message
         }
@@ -163,8 +139,8 @@ struct CallScreen: View {
 
     private var statusColor: Color {
         switch session.state {
-        case .inCall: .green
-        case .connecting: .orange
+        case .listening: .green
+        case .starting: .orange
         case .failed: .red
         default: .white.opacity(0.45)
         }
@@ -172,8 +148,8 @@ struct CallScreen: View {
 
     private var primaryButtonTitle: String {
         switch session.state {
-        case .connecting: "启动中"
-        case .inCall: "麦克风关"
+        case .starting: "启动中"
+        case .listening: "麦克风关"
         default: "麦克风开"
         }
     }
