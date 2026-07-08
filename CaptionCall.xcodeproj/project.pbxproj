@@ -9,7 +9,6 @@
 /* Begin PBXBuildFile section */
 		2A0000012C19000000000001 /* CaptionCallApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A0001012C19000000000001 /* CaptionCallApp.swift */; };
 		2A0000022C19000000000001 /* TranscriptLine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A0001022C19000000000001 /* TranscriptLine.swift */; };
-		2A0000032C19000000000001 /* CallRoom.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A0001032C19000000000001 /* CallRoom.swift */; };
 		2A0000042C19000000000001 /* CallSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A0001042C19000000000001 /* CallSession.swift */; };
 		2A0000052C19000000000001 /* CallScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A0001052C19000000000001 /* CallScreen.swift */; };
 /* End PBXBuildFile section */
@@ -18,7 +17,6 @@
 		2A0001002C19000000000001 /* CaptionCall.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CaptionCall.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		2A0001012C19000000000001 /* CaptionCallApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptionCallApp.swift; sourceTree = "<group>"; };
 		2A0001022C19000000000001 /* TranscriptLine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptLine.swift; sourceTree = "<group>"; };
-		2A0001032C19000000000001 /* CallRoom.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallRoom.swift; sourceTree = "<group>"; };
 		2A0001042C19000000000001 /* CallSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallSession.swift; sourceTree = "<group>"; };
 		2A0001052C19000000000001 /* CallScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallScreen.swift; sourceTree = "<group>"; };
 		2A0001062C19000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -67,7 +65,6 @@
 			isa = PBXGroup;
 			children = (
 				2A0001022C19000000000001 /* TranscriptLine.swift */,
-				2A0001032C19000000000001 /* CallRoom.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -159,7 +156,6 @@
 			files = (
 				2A0000012C19000000000001 /* CaptionCallApp.swift in Sources */,
 				2A0000022C19000000000001 /* TranscriptLine.swift in Sources */,
-				2A0000032C19000000000001 /* CallRoom.swift in Sources */,
 				2A0000042C19000000000001 /* CallSession.swift in Sources */,
 				2A0000052C19000000000001 /* CallScreen.swift in Sources */,
 			);
